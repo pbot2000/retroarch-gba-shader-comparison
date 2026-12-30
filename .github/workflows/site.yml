@@ -1,0 +1,52 @@
+name: Build site
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the shader collection
+        uses: actions/checkout@v7
+        with:
+          repository: libretro/slang-shaders
+          # Change this commit to move to a newer version of the shaders
+          ref: 7fb1a653c4805954edaf88b476b82f647603f98e
+          path: slang-shaders
+      - name: Install RetroArch
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends retroarch xvfb xauth dbus mesa-vulkan-drivers python3-numpy python3-pil
+      - name: Render and build
+        run: /usr/bin/python3 tools/build.py slang-shaders
+      - name: Show the render logs
+        if: failure()
+        run: tail -n 25 build/*-*.log | head -n 400 || true
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

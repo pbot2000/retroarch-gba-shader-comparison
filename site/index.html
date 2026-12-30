@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GBA shader comparison</title>
+<meta name="description" content="Compare RetroArch color and LCD shaders side by side on Game Boy Advance screenshots.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1d1d1d;color:#f2f2f2;color-scheme:dark;font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:0 16px}
+h1{font-size:32px;line-height:1.05;margin:20px 0 6px}h2{font-size:20px;margin:28px 0 4px}p{margin:0 0 12px;max-width:68ch;color:#cfcfcf}
+#wrap{background:#111;display:grid;place-items:center;padding:10px 0}
+#stage{position:relative;touch-action:pan-y;cursor:ew-resize;user-select:none;overflow:hidden}
+#stage img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#line{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+#names{display:flex;justify-content:space-between;gap:12px;font-weight:500;padding:8px 0}#names span:last-child{text-align:right}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button{font:500 15px system-ui,sans-serif;color:#f2f2f2;background:#383838;border:2px solid transparent;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:#f2f2f2;color:#1d1d1d}button:focus-visible{outline:3px solid #a99cff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.grid button{padding:0 0 8px;text-align:left;overflow:hidden;background:#2b2b2b;display:flex;flex-direction:column}
+.grid button[aria-pressed=true]{background:#2b2b2b;color:#f2f2f2;border-color:#a99cff}
+.grid img{width:100%;aspect-ratio:3/2;display:block}.grid b,.grid small{padding:0 9px;font-weight:500}.grid b{margin-top:7px;overflow-wrap:anywhere}.grid small{color:#c4c4c4;font-size:13px;font-weight:400}
+ol{max-width:68ch;padding-left:22px}code{overflow-wrap:anywhere;color:#d3ccff}footer{height:40px}
+#wrap:fullscreen{padding:0}
+@media(max-width:760px) and (min-height:600px){#wrap{position:sticky;top:0;z-index:2}}
+</style></head><body>
+<header><h1>GBA shader comparison</h1><p>Drag across the picture. Pick a shader below to change one side.</p></header>
+<div id="wrap"><div id="stage"><img id="ia" alt=""><img id="ib" alt=""><div id="line"></div></div></div>
+<main>
+<div id="names"><span id="na"></span><span id="nb"></span></div>
+<div class="row" id="scenes" role="group" aria-label="Scene"></div>
+<div class="row"><button id="flip" aria-pressed="false">Tap to flip</button><button id="full">Full screen</button></div>
+<h2>Shaders</h2>
+<div class="row" role="group" aria-label="Side to change"><button id="sa">Change left</button><button id="sb">Change right</button></div>
+<div id="lists"></div>
+<h2>Load it in RetroArch</h2>
+<ol><li>If a shader is missing, run Online Updater, then Update Slang Shaders.</li><li>With the game running, open Quick Menu, Shaders, Load Preset.</li><li>Go to <code id="path"></code>.</li><li id="setting"></li><li>Keep mGBA's own Color Correction off, then use Save Preset, Save Core Preset.</li></ol>
+<p>Everything except the mGBA picture was rendered by RetroArch with Vulkan. The mGBA picture is calculated from the formula in its source code. "Light" and "color" compare average lightness and color strength with raw across all scenes.</p>
+</main><footer></footer>
+<script src="data.js"></script>
+<script>{
+const S=DATA.shaders,N=DATA.scenes,$=i=>document.getElementById(i),by=k=>S.find(s=>s[0]===k);
+let a=S[0][0],b=(S[2]||S[1])[0],sc=N[0][0],side='b',x=.5,flip=false,showB=true;
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),src=k=>`img/${k}-${sc}.png`;
+$('scenes').innerHTML=N.map(n=>`<button data-s="${esc(n[0])}">${esc(n[1])}</button>`).join('');
+const card=s=>`<button data-k="${esc(s[0])}"><img alt=""><b>${esc(s[1])}</b><small>${esc(s[2])}</small></button>`;
+$('lists').innerHTML=`<div class="grid">${S.filter(s=>!s[5]).map(card).join('')}</div><h2>With an LCD grid</h2><p>These darken the picture. Judge them at full size, not in the small previews.</p><div class="grid">${S.filter(s=>s[5]).map(card).join('')}</div>`;
+function size(){const d=devicePixelRatio||1,fs=document.fullscreenElement;let k=Math.floor(Math.min($('wrap').clientWidth/240,(fs?innerHeight:Math.max(innerHeight*.72,320))/160)*d+.01);
+ if(by(a)[5]||by(b)[5]){if(k>=4)k-=k%4;else if($('wrap').clientWidth*d>=960)k=4}k=Math.max(k,1);$('stage').style.width=k*240/d+'px';$('stage').style.height=k*160/d+'px'}
+function cut(){$('ib').style.clipPath=flip?(showB?'none':'inset(0 0 0 100%)'):`inset(0 0 0 ${x*100}%)`;$('line').style.left=x*100+'%';$('line').hidden=flip;$('line').style.display=flip?'none':'';
+ $('na').textContent=flip?(showB?by(b)[1]:by(a)[1]):by(a)[1];$('nb').textContent=flip?'Tap the picture':by(b)[1]}
+function draw(){$('ia').src=src(a);$('ib').src=src(b);$('ia').alt=by(a)[1];$('ib').alt=by(b)[1];
+ document.querySelectorAll('[data-s]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.s===sc));
+ document.querySelectorAll('[data-k]').forEach(e=>{e.setAttribute('aria-pressed',e.dataset.k===(side==='a'?a:b));e.firstChild.src=src(e.dataset.k)});
+ $('sa').setAttribute('aria-pressed',side==='a');$('sb').setAttribute('aria-pressed',side==='b');$('flip').setAttribute('aria-pressed',flip);
+ const p=by(b)[3]?by(b):by(a)[3]?by(a):S.find(s=>s[3]);$('path').textContent=p[3];$('setting').textContent=p[4]?`Open Shader Parameters and set ${p[4]}.`:'No settings to change for this one.';
+ size();cut()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.s)sc=t.dataset.s;else if(t.dataset.k){if(side==='a')a=t.dataset.k;else b=t.dataset.k}else if(t.id==='sa')side='a';else if(t.id==='sb')side='b';else if(t.id==='flip'){flip=!flip;showB=true}else if(t.id==='full'){$('wrap').requestFullscreen?.().catch(()=>{});return}draw()});
+const mv=e=>{const r=$('stage').getBoundingClientRect();x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));cut()};
+$('stage').addEventListener('pointerdown',e=>{if(flip){showB=!showB;cut()}else{$('stage').setPointerCapture(e.pointerId);mv(e)}});
+$('stage').addEventListener('pointermove',e=>{if(!flip&&e.buttons)mv(e)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){x=Math.min(1,Math.max(0,x+(e.key==='ArrowLeft'?-.05:.05)));cut()}});
+addEventListener('resize',size);document.addEventListener('fullscreenchange',size);draw()
+}</script></body></html>

@@ -1,0 +1,20 @@
+[
+  {"id": "raw", "label": "Raw", "note": "No shader", "builtin": "raw"},
+  {"id": "mgba", "label": "mGBA correction", "builtin": "mgba"},
+  {"id": "nso_08", "label": "NSO, darkness 0.8", "note": "Default", "preset": "handheld/color-mod/NSO-gba-color.slangp", "params": {"darken_screen": 0.8}, "setting": "Screen Darkness to 0.8 (the default)"},
+  {"id": "nso_06", "label": "NSO, darkness 0.6", "preset": "handheld/color-mod/NSO-gba-color.slangp", "params": {"darken_screen": 0.6}, "setting": "Screen Darkness to 0.6"},
+  {"id": "nso_04", "label": "NSO, darkness 0.4", "preset": "handheld/color-mod/NSO-gba-color.slangp", "params": {"darken_screen": 0.4}, "setting": "Screen Darkness to 0.4"},
+  {"id": "nso_02", "label": "NSO, darkness 0.2", "preset": "handheld/color-mod/NSO-gba-color.slangp", "params": {"darken_screen": 0.2}, "setting": "Screen Darkness to 0.2"},
+  {"id": "nso_00", "label": "NSO, darkness 0", "preset": "handheld/color-mod/NSO-gba-color.slangp", "params": {"darken_screen": 0.0}, "setting": "Screen Darkness to 0"},
+  {"id": "fast_035", "label": "Fast fix, darkness 0.35", "preset": "handheld/color-mod/gba-fast-color-fix.slangp", "params": {"darkness": 0.35}, "setting": "Screen Darkness to 0.35"},
+  {"id": "fast_075", "label": "Fast fix, darkness 0.75", "note": "Default", "preset": "handheld/color-mod/gba-fast-color-fix.slangp", "params": {"darkness": 0.75}, "setting": "Screen Darkness to 0.75 (the default)"},
+  {"id": "sp101", "label": "sp101-color", "preset": "handheld/color-mod/sp101-color.slangp"},
+  {"id": "oled", "label": "SwitchOLED-color", "preset": "handheld/color-mod/SwitchOLED-color.slangp"},
+  {"id": "gba", "label": "gba-color", "preset": "handheld/color-mod/gba-color.slangp"},
+  {"id": "vba", "label": "vba-color", "preset": "handheld/color-mod/vba-color.slangp"},
+  {"id": "lcd1x", "label": "lcd1x", "note": "Grid only", "preset": "handheld/lcd1x.slangp", "lcd": true},
+  {"id": "nsolcd", "label": "NSO 0.4 + lcd1x", "note": "Custom mix", "custom": "nso-lcd1x.slangp", "preset": "handheld/color-mod/NSO-gba-color.slangp", "setting": "Screen Darkness to 0.4, then use Append Preset to add handheld/lcd1x.slangp", "lcd": true},
+  {"id": "ags001", "label": "ags001", "note": "GBA SP screen", "preset": "handheld/ags001.slangp", "lcd": true},
+  {"id": "lcdgrid", "label": "lcd-grid-v2-gba-color", "preset": "presets/handheld-plus-color-mod/lcd-grid-v2-gba-color.slangp", "lcd": true},
+  {"id": "agb001", "label": "agb001", "note": "Original GBA screen", "preset": "handheld/agb001.slangp", "lcd": true}
+]

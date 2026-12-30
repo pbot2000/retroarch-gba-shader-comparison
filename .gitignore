@@ -1,0 +1,4 @@
+build/
+dist/
+slang-shaders/
+__pycache__/
